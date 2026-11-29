@@ -1,0 +1,198 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  username     String   @unique @db.VarChar(80)
+  passwordHash String
+  createdAt    DateTime @default(now())
+}
+model Product {
+  id             Int         @id @default(autoincrement())
+  name           String      @db.VarChar(180)
+  category       String      @default("General") @db.VarChar(100)
+  retailPrice    Decimal     @db.Decimal(12,2)
+  wholesalePrice Decimal    @db.Decimal(12,2)
+  purchasePrice  Decimal     @default(0) @db.Decimal(12,2)
+  stock          Decimal     @default(0) @db.Decimal(14,3)
+  unit           String      @default("pcs") @db.VarChar(20)
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  orderItems     OrderItem[]
+  variants       ProductVariant[]
+  shrinkRecords  ShrinkRecord[]
+  vendorCredits  VendorCredit[]
+  journalLines   OrderJournalLine[]
+  templateLines  OrderTemplateLine[]
+  @@index([name])
+  @@index([category])
+}
+model Customer {
+  id        Int       @id @default(autoincrement())
+  name      String    @db.VarChar(180)
+  phone     String    @default("") @db.VarChar(40)
+  address   String    @default("") @db.VarChar(500)
+  total     Decimal   @default(0) @db.Decimal(14,2)
+  due       Decimal   @default(0) @db.Decimal(14,2)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  orders    Order[]
+  payments  Payment[]
+  @@index([name])
+  @@index([phone])
+}
+model Order {
+  id         Int         @id @default(autoincrement())
+  invoiceNo  String      @unique @db.VarChar(40)
+  customerId Int?
+  customer   Customer?   @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  customerName String    @db.VarChar(180)
+  type       String      @default("retail") @db.VarChar(20)
+  subtotal   Decimal     @db.Decimal(14,2)
+  discount   Decimal     @default(0) @db.Decimal(14,2)
+  total      Decimal     @db.Decimal(14,2)
+  paid       Decimal     @db.Decimal(14,2)
+  due        Decimal     @db.Decimal(14,2)
+  date       DateTime    @default(now())
+  items      OrderItem[]
+  @@index([date])
+  @@index([customerId])
+}
+model OrderItem {
+  id        Int      @id @default(autoincrement())
+  orderId   Int
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId Int?
+  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  name      String   @db.VarChar(180)
+  unit      String   @default("pcs") @db.VarChar(20)
+  qty       Decimal  @db.Decimal(14,3)
+  price     Decimal  @db.Decimal(12,2)
+  total     Decimal  @db.Decimal(14,2)
+  @@index([orderId])
+}
+model Payment {
+  id         Int       @id @default(autoincrement())
+  customerId Int
+  customer   Customer  @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  amount     Decimal   @db.Decimal(14,2)
+  date       DateTime  @default(now())
+  note       String    @default("Account payment") @db.VarChar(300)
+  @@index([customerId, date])
+}
+
+
+model Supplier {
+  id          Int                 @id @default(autoincrement())
+  name        String              @db.VarChar(180)
+  email       String              @default("") @db.VarChar(254)
+  ccEmail     String              @default("") @db.VarChar(254)
+  phone       String              @default("") @db.VarChar(40)
+  address     String              @default("") @db.VarChar(500)
+  notes       String              @default("") @db.VarChar(1000)
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+  credits     VendorCredit[]
+  journals    OrderJournal[]
+  templates   OrderTemplateLine[]
+  @@index([name])
+}
+
+model ProductVariant {
+  id             Int                 @id @default(autoincrement())
+  productId      Int
+  product        Product             @relation(fields: [productId], references: [id], onDelete: Cascade)
+  name           String              @db.VarChar(120)
+  sku            String              @default("") @db.VarChar(80)
+  stock          Decimal             @default(0) @db.Decimal(14,3)
+  retailPrice    Decimal             @default(0) @db.Decimal(12,2)
+  wholesalePrice Decimal             @default(0) @db.Decimal(12,2)
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+  shrinkRecords  ShrinkRecord[]
+  vendorCredits  VendorCredit[]
+  journalLines   OrderJournalLine[]
+  templateLines  OrderTemplateLine[]
+  @@unique([productId, name])
+  @@index([sku])
+}
+
+model ShrinkRecord {
+  id          Int            @id @default(autoincrement())
+  productId   Int
+  product     Product        @relation(fields: [productId], references: [id], onDelete: Restrict)
+  variantId   Int?
+  variant     ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  quantity    Decimal        @db.Decimal(14,3)
+  reason      String         @db.VarChar(30)
+  notes       String         @default("") @db.VarChar(500)
+  recordedAt  DateTime       @default(now())
+  createdBy   String         @default("admin") @db.VarChar(80)
+  @@index([recordedAt])
+  @@index([productId, recordedAt])
+}
+
+model VendorCredit {
+  id          Int             @id @default(autoincrement())
+  supplierId  Int
+  supplier    Supplier        @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  productId   Int
+  product     Product         @relation(fields: [productId], references: [id], onDelete: Restrict)
+  variantId   Int?
+  variant     ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  quantity    Decimal         @db.Decimal(14,3)
+  reason      String          @db.VarChar(30)
+  description String          @default("") @db.VarChar(500)
+  amount      Decimal         @default(0) @db.Decimal(12,2)
+  status      String          @default("requested") @db.VarChar(30)
+  reference   String          @default("") @db.VarChar(100)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  @@index([supplierId, status])
+}
+
+model OrderJournal {
+  id          Int                 @id @default(autoincrement())
+  supplierId  Int
+  supplier    Supplier            @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  orderNumber String              @unique @db.VarChar(40)
+  status      String              @default("draft") @db.VarChar(30)
+  notes       String              @default("") @db.VarChar(1000)
+  createdAt   DateTime            @default(now())
+  sentAt      DateTime?
+  lines       OrderJournalLine[]
+  @@index([supplierId, createdAt])
+}
+
+model OrderJournalLine {
+  id          Int             @id @default(autoincrement())
+  journalId   Int
+  journal     OrderJournal    @relation(fields: [journalId], references: [id], onDelete: Cascade)
+  productId   Int
+  product     Product         @relation(fields: [productId], references: [id], onDelete: Restrict)
+  variantId   Int?
+  variant     ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  quantity    Decimal         @db.Decimal(14,3)
+  unitCost    Decimal         @db.Decimal(12,2)
+  suggestedQty Decimal        @default(0) @db.Decimal(14,3)
+  @@index([journalId])
+}
+
+model OrderTemplateLine {
+  id          Int             @id @default(autoincrement())
+  supplierId  Int
+  supplier    Supplier        @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  productId   Int
+  product     Product         @relation(fields: [productId], references: [id], onDelete: Restrict)
+  variantId   Int?
+  variant     ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  defaultQty  Decimal         @default(1) @db.Decimal(14,3)
+  unitCost    Decimal         @default(0) @db.Decimal(12,2)
+  createdAt   DateTime        @default(now())
+  @@index([supplierId])
+}
