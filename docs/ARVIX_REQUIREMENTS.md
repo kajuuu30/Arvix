@@ -1,6 +1,6 @@
 # ARVIX — Advanced Retail Visibility & Inventory Exchange
 
-ARVIX is an inventory and procurement workspace embedded as a separate module in the TEFLX React web app. It uses the same authenticated API and PostgreSQL database, so it can be mounted as a module within a larger ERP without duplicating the identity layer.
+ARVIX is an inventory and procurement workspace embedded as a separate module in the Arvix React web app. It uses the same authenticated API and PostgreSQL database, so it can be mounted as a module within a larger ERP without duplicating the identity layer.
 
 ## Included in this build
 

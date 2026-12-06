@@ -1,7 +1,7 @@
 export const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000/api';
 
 export function readToken(): string {
-  return sessionStorage.getItem('teflx_token') || '';
+  return sessionStorage.getItem('Arvix_token') || '';
 }
 
 export async function apiRequest<T>(path: string, options: RequestInit = {}): Promise<T> {
@@ -27,7 +27,7 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}): Pr
     const payload = await response.json().catch(() => ({ error: 'Invalid server response.' }));
     if (!response.ok) {
       if (response.status === 401) {
-        sessionStorage.removeItem('teflx_token');
+        sessionStorage.removeItem('Arvix_token');
       }
       throw new Error(payload.error || `Request failed (${response.status})`);
     }

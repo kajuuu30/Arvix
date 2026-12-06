@@ -1,6 +1,6 @@
-# TEFLX Shop Management — React Web + TypeScript API
+# Arvix Shop Management — React Web + TypeScript API
 
-A web migration of the uploaded Flutter/Dart TEFLX Shop Management System. The original Dart source is retained in `docs/original-dart-lib/` for audit/reference. The React application uses TypeScript; the API is Node.js/Express/TypeScript; PostgreSQL is the shared database.
+A web migration of the uploaded Flutter/Dart Arvix Shop Management System. The original Dart source is retained in `docs/original-dart-lib/` for audit/reference. The React application uses TypeScript; the API is Node.js/Express/TypeScript; PostgreSQL is the shared database.
 
 ## Migrated functionality
 
@@ -21,7 +21,7 @@ A web migration of the uploaded Flutter/Dart TEFLX Shop Management System. The o
 
 ## Local setup (Windows PowerShell)
 
-1. Extract the ZIP and open a terminal in the `teflx-react` folder.
+1. Extract the ZIP and open a terminal in the `Arvix-react` folder.
 2. The ZIP already includes local `.env` files at the project root, `server/.env`, and `client/.env`. Do not copy the example files over them. The root and server database passwords are already matched. The generated administrator credentials are in `server/.env`.
 3. Start PostgreSQL:
 

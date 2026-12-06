@@ -77,7 +77,7 @@ class _InvoiceListState extends State<InvoiceList> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        "GC KARYANA STORE",
+                        "Arvix Store",
                         style: TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.bold,

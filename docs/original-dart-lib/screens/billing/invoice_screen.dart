@@ -37,7 +37,7 @@ class InvoiceScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        "GC KARYANA STORE",
+                        "Arvix Store",
                         style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,

@@ -38,7 +38,7 @@ const jsonProduct = (p: any) => ({ ...p, retailPrice: toNum(p.retailPrice), whol
 const jsonCustomer = (c: any) => ({ ...c, total: toNum(c.total), due: toNum(c.due) });
 const jsonOrder = (o: any) => ({ ...o, subtotal: toNum(o.subtotal), discount: toNum(o.discount), total: toNum(o.total), paid: toNum(o.paid), due: toNum(o.due), items: o.items?.map((i: any) => ({ ...i, qty: toNum(i.qty), price: toNum(i.price), total: toNum(i.total) })) });
 
-app.get('/api/health', (_req, res) => res.json({ status: 'ok', service: 'teflx-api' }));
+app.get('/api/health', (_req, res) => res.json({ status: 'ok', service: 'Arvix-api' }));
 app.post('/api/auth/login', asyncHandler(async (req, res) => {
   const input = z.object({ username: z.string().trim().min(1).max(80), password: z.string().min(1).max(200) }).parse(req.body);
   const user = await prisma.user.findUnique({ where: { username: input.username } });
@@ -237,10 +237,10 @@ app.get('/api/backup', asyncHandler(async (_req, res) => {
     prisma.orderJournal.findMany(), prisma.orderJournalLine.findMany(), prisma.orderTemplateLine.findMany()
   ]);
   res.setHeader('Content-Disposition', `attachment; filename="arvix-backup-${new Date().toISOString().slice(0,10)}.json"`);
-  res.json({ format: 'teflx-backup-v1', createdAt: new Date().toISOString(), products, customers, orders, orderItems, payments, suppliers, variants, shrinkRecords, vendorCredits, journals, journalLines, templates });
+  res.json({ format: 'Arvix-backup-v1', createdAt: new Date().toISOString(), products, customers, orders, orderItems, payments, suppliers, variants, shrinkRecords, vendorCredits, journals, journalLines, templates });
 }));
 app.post('/api/backup/restore', asyncHandler(async (req, res) => {
-  const body = z.object({ format: z.literal('teflx-backup-v1'), products: z.array(z.any()), customers: z.array(z.any()), orders: z.array(z.any()), orderItems: z.array(z.any()), payments: z.array(z.any()), suppliers: z.array(z.any()).default([]), variants: z.array(z.any()).default([]), shrinkRecords: z.array(z.any()).default([]), vendorCredits: z.array(z.any()).default([]), journals: z.array(z.any()).default([]), journalLines: z.array(z.any()).default([]), templates: z.array(z.any()).default([]) }).parse(req.body);
+  const body = z.object({ format: z.literal('Arvix-backup-v1'), products: z.array(z.any()), customers: z.array(z.any()), orders: z.array(z.any()), orderItems: z.array(z.any()), payments: z.array(z.any()), suppliers: z.array(z.any()).default([]), variants: z.array(z.any()).default([]), shrinkRecords: z.array(z.any()).default([]), vendorCredits: z.array(z.any()).default([]), journals: z.array(z.any()).default([]), journalLines: z.array(z.any()).default([]), templates: z.array(z.any()).default([]) }).parse(req.body);
   await prisma.$transaction(async tx => {
     await tx.orderJournalLine.deleteMany(); await tx.orderJournal.deleteMany(); await tx.orderTemplateLine.deleteMany(); await tx.vendorCredit.deleteMany(); await tx.shrinkRecord.deleteMany(); await tx.productVariant.deleteMany();
     await tx.payment.deleteMany(); await tx.orderItem.deleteMany(); await tx.order.deleteMany(); await tx.product.deleteMany(); await tx.customer.deleteMany(); await tx.supplier.deleteMany();
@@ -275,6 +275,6 @@ app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
   console.error('Unhandled API error:', e);
   res.status(500).json({ error: 'Unexpected server error.' });
 });
-const server = app.listen(port, () => console.log(`TEFLX API listening on http://localhost:${port}`));
+const server = app.listen(port, () => console.log(`Arvix API listening on http://localhost:${port}`));
 const shutdown = async () => { server.close(); await prisma.$disconnect(); process.exit(0); };
 process.on('SIGINT', shutdown); process.on('SIGTERM', shutdown);
