@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/arvixmodule.tsx","./src/main.tsx","./src/vite-env.d.ts","./src/components/appcomponents.tsx","./src/pages/arvixinventory.tsx","./src/pages/dashboard.tsx","./src/services/api.ts","./src/types/index.ts","./src/utils/format.ts"],"version":"5.7.3"}

@@ -196,7 +196,7 @@ class _DashboardState extends State<Dashboard> {
                               CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  "Arvix Store",
+                                  "GC KARYANA STORE",
                                   style: TextStyle(
                                     fontSize: 22,
                                     fontWeight: FontWeight.bold,

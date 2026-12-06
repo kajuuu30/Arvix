@@ -38,7 +38,7 @@ const jsonProduct = (p: any) => ({ ...p, retailPrice: toNum(p.retailPrice), whol
 const jsonCustomer = (c: any) => ({ ...c, total: toNum(c.total), due: toNum(c.due) });
 const jsonOrder = (o: any) => ({ ...o, subtotal: toNum(o.subtotal), discount: toNum(o.discount), total: toNum(o.total), paid: toNum(o.paid), due: toNum(o.due), items: o.items?.map((i: any) => ({ ...i, qty: toNum(i.qty), price: toNum(i.price), total: toNum(i.total) })) });
 
-app.get('/api/health', (_req, res) => res.json({ status: 'ok', service: 'Arvix-api' }));
+app.get('/api/health', (_req, res) => res.json({ status: 'ok', service: 'teflx-api' }));
 app.post('/api/auth/login', asyncHandler(async (req, res) => {
   const input = z.object({ username: z.string().trim().min(1).max(80), password: z.string().min(1).max(200) }).parse(req.body);
   const user = await prisma.user.findUnique({ where: { username: input.username } });
@@ -124,24 +124,24 @@ app.get('/api/orders', asyncHandler(async (req, res) => {
 }));
 app.get('/api/orders/:id', asyncHandler(async (req, res) => { const id = positiveId.parse(req.params.id); const order = await prisma.order.findUniqueOrThrow({ where: { id }, include: { items: true } }); res.json(jsonOrder(order)); }));
 
-// Arvix inventory workflows: suppliers, variants, shrink, vendor credits and reusable order journals.
+// ARVIX inventory workflows: suppliers, variants, shrink, vendor credits and reusable order journals.
 const supplierInput = z.object({ name: z.string().trim().min(1).max(180), email: z.string().trim().email().max(254).or(z.literal('')).default(''), ccEmail: z.string().trim().email().max(254).or(z.literal('')).default(''), phone: z.string().trim().max(40).default(''), address: z.string().trim().max(500).default(''), notes: z.string().trim().max(1000).default('') });
 const variantInput = z.object({ productId: positiveId, name: z.string().trim().min(1).max(120), sku: z.string().trim().max(80).default(''), stock: z.coerce.number().finite().min(0).max(999999999).default(0), retailPrice: money.default(0), wholesalePrice: money.default(0) });
-app.get('/api/Arvix/overview', asyncHandler(async (_req, res) => {
+app.get('/api/arvix/overview', asyncHandler(async (_req, res) => {
   const [suppliers, variants, shrinkToday, openCredits, draftJournals] = await Promise.all([
     prisma.supplier.count(), prisma.productVariant.count(), prisma.shrinkRecord.aggregate({ where: { recordedAt: { gte: new Date(new Date().setHours(0,0,0,0)) } }, _sum: { quantity: true } }),
     prisma.vendorCredit.count({ where: { status: { in: ['requested','submitted'] } } }), prisma.orderJournal.count({ where: { status: 'draft' } })
   ]);
   res.json({ suppliers, variants, shrinkToday: toNum(shrinkToday._sum.quantity), openCredits, draftJournals });
 }));
-app.get('/api/Arvix/suppliers', asyncHandler(async (_req, res) => res.json(await prisma.supplier.findMany({ orderBy: { name: 'asc' } }))));
-app.post('/api/Arvix/suppliers', asyncHandler(async (req, res) => { const input = supplierInput.parse(req.body); res.status(201).json(await prisma.supplier.create({ data: input })); }));
-app.put('/api/Arvix/suppliers/:id', asyncHandler(async (req, res) => { const id = positiveId.parse(req.params.id); const input = supplierInput.parse(req.body); res.json(await prisma.supplier.update({ where: { id }, data: input })); }));
-app.get('/api/Arvix/variants', asyncHandler(async (_req, res) => res.json(await prisma.productVariant.findMany({ include: { product: { select: { id: true, name: true, unit: true } } }, orderBy: [{ product: { name: 'asc' } }, { name: 'asc' }] }))));
-app.post('/api/Arvix/variants', asyncHandler(async (req, res) => { const i = variantInput.parse(req.body); const v = await prisma.productVariant.create({ data: { ...i, stock: new Prisma.Decimal(i.stock), retailPrice: new Prisma.Decimal(i.retailPrice), wholesalePrice: new Prisma.Decimal(i.wholesalePrice) }, include: { product: true } }); res.status(201).json(v); }));
-app.put('/api/Arvix/variants/:id', asyncHandler(async (req, res) => { const id = positiveId.parse(req.params.id); const i = variantInput.parse(req.body); const v = await prisma.productVariant.update({ where: { id }, data: { ...i, stock: new Prisma.Decimal(i.stock), retailPrice: new Prisma.Decimal(i.retailPrice), wholesalePrice: new Prisma.Decimal(i.wholesalePrice) }, include: { product: true } }); res.json(v); }));
-app.get('/api/Arvix/shrink', asyncHandler(async (req, res) => { const take = Math.min(500, Math.max(1, Number(req.query.limit || 100))); const rows = await prisma.shrinkRecord.findMany({ take, include: { product: true, variant: true }, orderBy: { recordedAt: 'desc' } }); res.json(rows.map(r => ({ ...r, quantity: toNum(r.quantity) }))); }));
-app.post('/api/Arvix/shrink', asyncHandler(async (req, res) => {
+app.get('/api/arvix/suppliers', asyncHandler(async (_req, res) => res.json(await prisma.supplier.findMany({ orderBy: { name: 'asc' } }))));
+app.post('/api/arvix/suppliers', asyncHandler(async (req, res) => { const input = supplierInput.parse(req.body); res.status(201).json(await prisma.supplier.create({ data: input })); }));
+app.put('/api/arvix/suppliers/:id', asyncHandler(async (req, res) => { const id = positiveId.parse(req.params.id); const input = supplierInput.parse(req.body); res.json(await prisma.supplier.update({ where: { id }, data: input })); }));
+app.get('/api/arvix/variants', asyncHandler(async (_req, res) => res.json(await prisma.productVariant.findMany({ include: { product: { select: { id: true, name: true, unit: true } } }, orderBy: [{ product: { name: 'asc' } }, { name: 'asc' }] }))));
+app.post('/api/arvix/variants', asyncHandler(async (req, res) => { const i = variantInput.parse(req.body); const v = await prisma.productVariant.create({ data: { ...i, stock: new Prisma.Decimal(i.stock), retailPrice: new Prisma.Decimal(i.retailPrice), wholesalePrice: new Prisma.Decimal(i.wholesalePrice) }, include: { product: true } }); res.status(201).json(v); }));
+app.put('/api/arvix/variants/:id', asyncHandler(async (req, res) => { const id = positiveId.parse(req.params.id); const i = variantInput.parse(req.body); const v = await prisma.productVariant.update({ where: { id }, data: { ...i, stock: new Prisma.Decimal(i.stock), retailPrice: new Prisma.Decimal(i.retailPrice), wholesalePrice: new Prisma.Decimal(i.wholesalePrice) }, include: { product: true } }); res.json(v); }));
+app.get('/api/arvix/shrink', asyncHandler(async (req, res) => { const take = Math.min(500, Math.max(1, Number(req.query.limit || 100))); const rows = await prisma.shrinkRecord.findMany({ take, include: { product: true, variant: true }, orderBy: { recordedAt: 'desc' } }); res.json(rows.map(r => ({ ...r, quantity: toNum(r.quantity) }))); }));
+app.post('/api/arvix/shrink', asyncHandler(async (req, res) => {
   const i = z.object({ productId: positiveId, variantId: positiveId.nullable().optional(), quantity: qtySchema, reason: z.enum(['damaged','expired','spoilage','lost','other']), notes: z.string().trim().max(500).default('') }).parse(req.body);
   const row = await prisma.$transaction(async tx => {
     const product = await tx.product.findUniqueOrThrow({ where: { id: i.productId } });
@@ -150,12 +150,12 @@ app.post('/api/Arvix/shrink', asyncHandler(async (req, res) => {
     return tx.shrinkRecord.create({ data: { productId: i.productId, variantId: i.variantId ?? null, quantity: new Prisma.Decimal(i.quantity), reason: i.reason, notes: i.notes, createdBy: req.user!.username }, include: { product: true, variant: true } });
   }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable }); res.status(201).json({ ...row, quantity: toNum(row.quantity) });
 }));
-app.get('/api/Arvix/credits', asyncHandler(async (_req, res) => { const rows = await prisma.vendorCredit.findMany({ include: { supplier: true, product: true, variant: true }, orderBy: { createdAt: 'desc' } }); res.json(rows.map(r => ({ ...r, quantity: toNum(r.quantity), amount: toNum(r.amount) }))); }));
-app.post('/api/Arvix/credits', asyncHandler(async (req, res) => { const i = z.object({ supplierId: positiveId, productId: positiveId, variantId: positiveId.nullable().optional(), quantity: qtySchema, reason: z.enum(['wrong_item','damaged','short_delivery','expired','other']), description: z.string().trim().max(500).default(''), amount: money.default(0), reference: z.string().trim().max(100).default('') }).parse(req.body); if (i.variantId) { const v = await prisma.productVariant.findUniqueOrThrow({ where: { id: i.variantId } }); if (v.productId !== i.productId) throw Object.assign(new Error('Selected variant does not belong to this product.'), { status: 400 }); } const row = await prisma.vendorCredit.create({ data: { ...i, variantId: i.variantId ?? null, quantity: new Prisma.Decimal(i.quantity), amount: new Prisma.Decimal(i.amount) }, include: { supplier: true, product: true, variant: true } }); res.status(201).json({ ...row, quantity: toNum(row.quantity), amount: toNum(row.amount) }); }));
-app.patch('/api/Arvix/credits/:id/status', asyncHandler(async (req, res) => { const id = positiveId.parse(req.params.id); const { status } = z.object({ status: z.enum(['requested','submitted','approved','rejected','credited']) }).parse(req.body); res.json(await prisma.vendorCredit.update({ where: { id }, data: { status } })); }));
-app.get('/api/Arvix/templates/:supplierId', asyncHandler(async (req, res) => { const supplierId = positiveId.parse(req.params.supplierId); const rows = await prisma.orderTemplateLine.findMany({ where: { supplierId }, include: { product: true, variant: true }, orderBy: { product: { name: 'asc' } } }); res.json(rows.map(r => ({ ...r, defaultQty: toNum(r.defaultQty), unitCost: toNum(r.unitCost) }))); }));
-app.post('/api/Arvix/templates', asyncHandler(async (req, res) => { const i = z.object({ supplierId: positiveId, lines: z.array(z.object({ productId: positiveId, variantId: positiveId.nullable().optional(), defaultQty: qtySchema, unitCost: money })).min(1).max(500) }).parse(req.body); await prisma.$transaction(async tx => { for (const line of i.lines) { if (line.variantId) { const variant = await tx.productVariant.findUniqueOrThrow({ where: { id: line.variantId } }); if (variant.productId !== line.productId) throw Object.assign(new Error('Selected variant does not belong to this product.'), { status: 400 }); } const existing = await tx.orderTemplateLine.findFirst({ where: { supplierId: i.supplierId, productId: line.productId, variantId: line.variantId ?? null } }); if (existing) await tx.orderTemplateLine.update({ where: { id: existing.id }, data: { defaultQty: new Prisma.Decimal(line.defaultQty), unitCost: new Prisma.Decimal(line.unitCost) } }); else await tx.orderTemplateLine.create({ data: { supplierId: i.supplierId, productId: line.productId, variantId: line.variantId ?? null, defaultQty: new Prisma.Decimal(line.defaultQty), unitCost: new Prisma.Decimal(line.unitCost) } }); } }); res.json({ ok: true, saved: i.lines.length }); }));
-app.get('/api/Arvix/suggestions', asyncHandler(async (_req, res) => {
+app.get('/api/arvix/credits', asyncHandler(async (_req, res) => { const rows = await prisma.vendorCredit.findMany({ include: { supplier: true, product: true, variant: true }, orderBy: { createdAt: 'desc' } }); res.json(rows.map(r => ({ ...r, quantity: toNum(r.quantity), amount: toNum(r.amount) }))); }));
+app.post('/api/arvix/credits', asyncHandler(async (req, res) => { const i = z.object({ supplierId: positiveId, productId: positiveId, variantId: positiveId.nullable().optional(), quantity: qtySchema, reason: z.enum(['wrong_item','damaged','short_delivery','expired','other']), description: z.string().trim().max(500).default(''), amount: money.default(0), reference: z.string().trim().max(100).default('') }).parse(req.body); if (i.variantId) { const v = await prisma.productVariant.findUniqueOrThrow({ where: { id: i.variantId } }); if (v.productId !== i.productId) throw Object.assign(new Error('Selected variant does not belong to this product.'), { status: 400 }); } const row = await prisma.vendorCredit.create({ data: { ...i, variantId: i.variantId ?? null, quantity: new Prisma.Decimal(i.quantity), amount: new Prisma.Decimal(i.amount) }, include: { supplier: true, product: true, variant: true } }); res.status(201).json({ ...row, quantity: toNum(row.quantity), amount: toNum(row.amount) }); }));
+app.patch('/api/arvix/credits/:id/status', asyncHandler(async (req, res) => { const id = positiveId.parse(req.params.id); const { status } = z.object({ status: z.enum(['requested','submitted','approved','rejected','credited']) }).parse(req.body); res.json(await prisma.vendorCredit.update({ where: { id }, data: { status } })); }));
+app.get('/api/arvix/templates/:supplierId', asyncHandler(async (req, res) => { const supplierId = positiveId.parse(req.params.supplierId); const rows = await prisma.orderTemplateLine.findMany({ where: { supplierId }, include: { product: true, variant: true }, orderBy: { product: { name: 'asc' } } }); res.json(rows.map(r => ({ ...r, defaultQty: toNum(r.defaultQty), unitCost: toNum(r.unitCost) }))); }));
+app.post('/api/arvix/templates', asyncHandler(async (req, res) => { const i = z.object({ supplierId: positiveId, lines: z.array(z.object({ productId: positiveId, variantId: positiveId.nullable().optional(), defaultQty: qtySchema, unitCost: money })).min(1).max(500) }).parse(req.body); await prisma.$transaction(async tx => { for (const line of i.lines) { if (line.variantId) { const variant = await tx.productVariant.findUniqueOrThrow({ where: { id: line.variantId } }); if (variant.productId !== line.productId) throw Object.assign(new Error('Selected variant does not belong to this product.'), { status: 400 }); } const existing = await tx.orderTemplateLine.findFirst({ where: { supplierId: i.supplierId, productId: line.productId, variantId: line.variantId ?? null } }); if (existing) await tx.orderTemplateLine.update({ where: { id: existing.id }, data: { defaultQty: new Prisma.Decimal(line.defaultQty), unitCost: new Prisma.Decimal(line.unitCost) } }); else await tx.orderTemplateLine.create({ data: { supplierId: i.supplierId, productId: line.productId, variantId: line.variantId ?? null, defaultQty: new Prisma.Decimal(line.defaultQty), unitCost: new Prisma.Decimal(line.unitCost) } }); } }); res.json({ ok: true, saved: i.lines.length }); }));
+app.get('/api/arvix/suggestions', asyncHandler(async (_req, res) => {
   const sixMonthsAgo = new Date(); sixMonthsAgo.setDate(1); sixMonthsAgo.setMonth(sixMonthsAgo.getMonth()-5);
   const [products, variants, shrink, items, monthItems] = await Promise.all([prisma.product.findMany({ orderBy: { name: 'asc' } }), prisma.productVariant.findMany({ include: { product: true }, orderBy: { name: 'asc' } }), prisma.shrinkRecord.findMany({ where: { recordedAt: { gte: new Date(Date.now() - 30*86400000) } } }), prisma.orderItem.findMany({ where: { order: { date: { gte: new Date(Date.now() - 30*86400000) } } }, select: { productId: true, name: true, qty: true } }), prisma.orderItem.findMany({ where: { order: { date: { gte: sixMonthsAgo } } , productId: { not: null } }, select: { productId: true, qty: true, order: { select: { date: true } } } })]);
   const sales = new Map<number, number>(); for (const i of items) if (i.productId) sales.set(i.productId, (sales.get(i.productId)||0)+toNum(i.qty));
@@ -163,11 +163,70 @@ app.get('/api/Arvix/suggestions', asyncHandler(async (_req, res) => {
   const monthKeys = Array.from({length:6}, (_,idx) => { const d=new Date(); d.setDate(1); d.setMonth(d.getMonth()-(5-idx)); return { key:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`, label:d.toLocaleDateString('en',{month:'short'}) }; });
   const monthly = new Map<number, Map<string, number>>(); for (const item of monthItems) if (item.productId) { const d=new Date(item.order.date); const key=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`; if (!monthly.has(item.productId)) monthly.set(item.productId,new Map()); const m=monthly.get(item.productId)!; m.set(key,(m.get(key)||0)+toNum(item.qty)); }
   const monthData = (productId:number) => monthKeys.map(m=>({month:m.label,quantity:Math.round((monthly.get(productId)?.get(m.key)||0)*1000)/1000}));
-  res.json(products.map(p => { const daily = (sales.get(p.id)||0)/30; const shrinkDaily = (lost.get(p.id)||0)/30; const available = toNum(p.stock); const suggestedQty = Math.max(0, Math.ceil((daily+shrinkDaily)*14 - available)); return { productId:p.id, productName:p.name, variantId:null, variantName:'', unit:p.unit, stock:available, sold30d:sales.get(p.id)||0, shrink30d:lost.get(p.id)||0, monthlySales:monthData(p.id), averageDailySales:Math.round(daily*100)/100, suggestedQty }; }).concat(variants.map(v => { const daily = (sales.get(v.productId)||0)/30; const available=toNum(v.stock); return { productId:v.productId, productName:v.product.name, variantId:v.id, variantName:v.name, unit:v.product.unit, stock:available, sold30d:sales.get(v.productId)||0, shrink30d:0, monthlySales:monthData(v.productId), averageDailySales:Math.round(daily*100)/100, suggestedQty:Math.max(0,Math.ceil(daily*14-available)) }; })));
+  type InventorySuggestion = {
+    productId: number;
+    productName: string;
+    variantId: number | null;
+    variantName: string;
+    unit: string;
+    stock: number;
+    sold30d: number;
+    shrink30d: number;
+    monthlySales: { month: string; quantity: number }[];
+    averageDailySales: number;
+    suggestedQty: number;
+  };
+
+  const suggestions: InventorySuggestion[] = [
+    ...products.map(p => {
+      const daily = (sales.get(p.id) || 0) / 30;
+      const shrinkDaily = (lost.get(p.id) || 0) / 30;
+      const available = toNum(p.stock);
+      const suggestedQty = Math.max(
+        0,
+        Math.ceil((daily + shrinkDaily) * 14 - available)
+      );
+
+      return {
+        productId: p.id,
+        productName: p.name,
+        variantId: null,
+        variantName: '',
+        unit: p.unit,
+        stock: available,
+        sold30d: sales.get(p.id) || 0,
+        shrink30d: lost.get(p.id) || 0,
+        monthlySales: monthData(p.id),
+        averageDailySales: Math.round(daily * 100) / 100,
+        suggestedQty
+      };
+    }),
+
+    ...variants.map(v => {
+      const daily = (sales.get(v.productId) || 0) / 30;
+      const available = toNum(v.stock);
+
+      return {
+        productId: v.productId,
+        productName: v.product.name,
+        variantId: v.id,
+        variantName: v.name,
+        unit: v.product.unit,
+        stock: available,
+        sold30d: sales.get(v.productId) || 0,
+        shrink30d: 0,
+        monthlySales: monthData(v.productId),
+        averageDailySales: Math.round(daily * 100) / 100,
+        suggestedQty: Math.max(0, Math.ceil(daily * 14 - available))
+      };
+    })
+  ];
+
+  res.json(suggestions);
 }));
-app.get('/api/Arvix/journals', asyncHandler(async (_req, res) => { const rows = await prisma.orderJournal.findMany({ include: { supplier: true, lines: { include: { product: true, variant: true } } }, orderBy: { createdAt: 'desc' }, take: 200 }); res.json(rows.map(j => ({ ...j, lines: j.lines.map(l => ({ ...l, quantity: toNum(l.quantity), unitCost: toNum(l.unitCost), suggestedQty: toNum(l.suggestedQty) })) }))); }));
-app.post('/api/Arvix/journals', asyncHandler(async (req, res) => { const i = z.object({ supplierId: positiveId, notes: z.string().trim().max(1000).default(''), saveTemplate: z.boolean().default(true), lines: z.array(z.object({ productId: positiveId, variantId: positiveId.nullable().optional(), quantity: qtySchema, unitCost: money, suggestedQty: z.coerce.number().finite().min(0).default(0) })).min(1).max(500) }).parse(req.body); const orderNumber = `ARV-${new Date().toISOString().slice(0,10).replaceAll('-','')}-${randomUUID().slice(0,6).toUpperCase()}`; const journal = await prisma.$transaction(async tx => { if (i.saveTemplate) for (const l of i.lines) { if (l.variantId) { const variant = await tx.productVariant.findUniqueOrThrow({ where: { id: l.variantId } }); if (variant.productId !== l.productId) throw Object.assign(new Error('Selected variant does not belong to this product.'), { status: 400 }); } const existing = await tx.orderTemplateLine.findFirst({ where: { supplierId: i.supplierId, productId: l.productId, variantId: l.variantId ?? null } }); if (existing) await tx.orderTemplateLine.update({ where: { id: existing.id }, data: { defaultQty: new Prisma.Decimal(l.quantity), unitCost: new Prisma.Decimal(l.unitCost) } }); else await tx.orderTemplateLine.create({ data: { supplierId: i.supplierId, productId: l.productId, variantId: l.variantId ?? null, defaultQty: new Prisma.Decimal(l.quantity), unitCost: new Prisma.Decimal(l.unitCost) } }); } for (const l of i.lines) if (l.variantId) { const variant = await tx.productVariant.findUniqueOrThrow({ where: { id: l.variantId } }); if (variant.productId !== l.productId) throw Object.assign(new Error('Selected variant does not belong to this product.'), { status: 400 }); } return tx.orderJournal.create({ data: { supplierId: i.supplierId, orderNumber, notes: i.notes, lines: { create: i.lines.map(l => ({ productId: l.productId, variantId: l.variantId ?? null, quantity: new Prisma.Decimal(l.quantity), unitCost: new Prisma.Decimal(l.unitCost), suggestedQty: new Prisma.Decimal(l.suggestedQty) })) } }, include: { supplier: true, lines: { include: { product: true, variant: true } } } }); }); res.status(201).json(journal); }));
-app.patch('/api/Arvix/journals/:id/status', asyncHandler(async (req, res) => { const id = positiveId.parse(req.params.id); const { status } = z.object({ status: z.enum(['draft','sent','cancelled']) }).parse(req.body); const journal = await prisma.orderJournal.update({ where: { id }, data: { status, ...(status === 'sent' ? { sentAt: new Date() } : {}) }, include: { supplier: true, lines: { include: { product: true, variant: true } } } }); res.json(journal); }));
+app.get('/api/arvix/journals', asyncHandler(async (_req, res) => { const rows = await prisma.orderJournal.findMany({ include: { supplier: true, lines: { include: { product: true, variant: true } } }, orderBy: { createdAt: 'desc' }, take: 200 }); res.json(rows.map(j => ({ ...j, lines: j.lines.map(l => ({ ...l, quantity: toNum(l.quantity), unitCost: toNum(l.unitCost), suggestedQty: toNum(l.suggestedQty) })) }))); }));
+app.post('/api/arvix/journals', asyncHandler(async (req, res) => { const i = z.object({ supplierId: positiveId, notes: z.string().trim().max(1000).default(''), saveTemplate: z.boolean().default(true), lines: z.array(z.object({ productId: positiveId, variantId: positiveId.nullable().optional(), quantity: qtySchema, unitCost: money, suggestedQty: z.coerce.number().finite().min(0).default(0) })).min(1).max(500) }).parse(req.body); const orderNumber = `ARV-${new Date().toISOString().slice(0,10).replaceAll('-','')}-${randomUUID().slice(0,6).toUpperCase()}`; const journal = await prisma.$transaction(async tx => { if (i.saveTemplate) for (const l of i.lines) { if (l.variantId) { const variant = await tx.productVariant.findUniqueOrThrow({ where: { id: l.variantId } }); if (variant.productId !== l.productId) throw Object.assign(new Error('Selected variant does not belong to this product.'), { status: 400 }); } const existing = await tx.orderTemplateLine.findFirst({ where: { supplierId: i.supplierId, productId: l.productId, variantId: l.variantId ?? null } }); if (existing) await tx.orderTemplateLine.update({ where: { id: existing.id }, data: { defaultQty: new Prisma.Decimal(l.quantity), unitCost: new Prisma.Decimal(l.unitCost) } }); else await tx.orderTemplateLine.create({ data: { supplierId: i.supplierId, productId: l.productId, variantId: l.variantId ?? null, defaultQty: new Prisma.Decimal(l.quantity), unitCost: new Prisma.Decimal(l.unitCost) } }); } for (const l of i.lines) if (l.variantId) { const variant = await tx.productVariant.findUniqueOrThrow({ where: { id: l.variantId } }); if (variant.productId !== l.productId) throw Object.assign(new Error('Selected variant does not belong to this product.'), { status: 400 }); } return tx.orderJournal.create({ data: { supplierId: i.supplierId, orderNumber, notes: i.notes, lines: { create: i.lines.map(l => ({ productId: l.productId, variantId: l.variantId ?? null, quantity: new Prisma.Decimal(l.quantity), unitCost: new Prisma.Decimal(l.unitCost), suggestedQty: new Prisma.Decimal(l.suggestedQty) })) } }, include: { supplier: true, lines: { include: { product: true, variant: true } } } }); }); res.status(201).json(journal); }));
+app.patch('/api/arvix/journals/:id/status', asyncHandler(async (req, res) => { const id = positiveId.parse(req.params.id); const { status } = z.object({ status: z.enum(['draft','sent','cancelled']) }).parse(req.body); const journal = await prisma.orderJournal.update({ where: { id }, data: { status, ...(status === 'sent' ? { sentAt: new Date() } : {}) }, include: { supplier: true, lines: { include: { product: true, variant: true } } } }); res.json(journal); }));
 
 
 // Portable JSON backup for data export. Restore replaces business data in one transaction.
@@ -177,11 +236,11 @@ app.get('/api/backup', asyncHandler(async (_req, res) => {
     prisma.supplier.findMany(), prisma.productVariant.findMany(), prisma.shrinkRecord.findMany(), prisma.vendorCredit.findMany(),
     prisma.orderJournal.findMany(), prisma.orderJournalLine.findMany(), prisma.orderTemplateLine.findMany()
   ]);
-  res.setHeader('Content-Disposition', `attachment; filename="Arvix-backup-${new Date().toISOString().slice(0,10)}.json"`);
-  res.json({ format: 'Arvix-backup-v1', createdAt: new Date().toISOString(), products, customers, orders, orderItems, payments, suppliers, variants, shrinkRecords, vendorCredits, journals, journalLines, templates });
+  res.setHeader('Content-Disposition', `attachment; filename="arvix-backup-${new Date().toISOString().slice(0,10)}.json"`);
+  res.json({ format: 'teflx-backup-v1', createdAt: new Date().toISOString(), products, customers, orders, orderItems, payments, suppliers, variants, shrinkRecords, vendorCredits, journals, journalLines, templates });
 }));
 app.post('/api/backup/restore', asyncHandler(async (req, res) => {
-  const body = z.object({ format: z.literal('Arvix-backup-v1'), products: z.array(z.any()), customers: z.array(z.any()), orders: z.array(z.any()), orderItems: z.array(z.any()), payments: z.array(z.any()), suppliers: z.array(z.any()).default([]), variants: z.array(z.any()).default([]), shrinkRecords: z.array(z.any()).default([]), vendorCredits: z.array(z.any()).default([]), journals: z.array(z.any()).default([]), journalLines: z.array(z.any()).default([]), templates: z.array(z.any()).default([]) }).parse(req.body);
+  const body = z.object({ format: z.literal('teflx-backup-v1'), products: z.array(z.any()), customers: z.array(z.any()), orders: z.array(z.any()), orderItems: z.array(z.any()), payments: z.array(z.any()), suppliers: z.array(z.any()).default([]), variants: z.array(z.any()).default([]), shrinkRecords: z.array(z.any()).default([]), vendorCredits: z.array(z.any()).default([]), journals: z.array(z.any()).default([]), journalLines: z.array(z.any()).default([]), templates: z.array(z.any()).default([]) }).parse(req.body);
   await prisma.$transaction(async tx => {
     await tx.orderJournalLine.deleteMany(); await tx.orderJournal.deleteMany(); await tx.orderTemplateLine.deleteMany(); await tx.vendorCredit.deleteMany(); await tx.shrinkRecord.deleteMany(); await tx.productVariant.deleteMany();
     await tx.payment.deleteMany(); await tx.orderItem.deleteMany(); await tx.order.deleteMany(); await tx.product.deleteMany(); await tx.customer.deleteMany(); await tx.supplier.deleteMany();
@@ -216,6 +275,6 @@ app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
   console.error('Unhandled API error:', e);
   res.status(500).json({ error: 'Unexpected server error.' });
 });
-const server = app.listen(port, () => console.log(`Arvix API listening on http://localhost:${port}`));
+const server = app.listen(port, () => console.log(`TEFLX API listening on http://localhost:${port}`));
 const shutdown = async () => { server.close(); await prisma.$disconnect(); process.exit(0); };
 process.on('SIGINT', shutdown); process.on('SIGTERM', shutdown);

@@ -1,6 +1,6 @@
-# Arvix — Advanced Retail Visibility & Inventory Exchange
+# ARVIX — Advanced Retail Visibility & Inventory Exchange
 
-Arvix is an inventory and procurement workspace embedded as a separate module in the Arvix React web app. It uses the same authenticated API and PostgreSQL database, so it can be mounted as a module within a larger ERP without duplicating the identity layer.
+ARVIX is an inventory and procurement workspace embedded as a separate module in the TEFLX React web app. It uses the same authenticated API and PostgreSQL database, so it can be mounted as a module within a larger ERP without duplicating the identity layer.
 
 ## Included in this build
 
@@ -12,7 +12,7 @@ Arvix is an inventory and procurement workspace embedded as a separate module in
 - **Vendor credit requests:** Record wrong, damaged, short-delivered or expired goods, expected credit amount and status through requested/submitted/approved/rejected/credited.
 - **Daily shrink:** Record damaged, expired, spoiled or missing stock. The server reduces base-product or variant stock and records the shrink entry in a single database transaction.
 - **Replenishment suggestions:** Uses recent 30-day order quantities and shrink records, available stock, and a 14-day coverage target to calculate a suggested order quantity. Staff must review suggestions before placing orders.
-- **Backup / restore:** JSON backup includes the Arvix suppliers, variants, shrink records, credits, order journals and saved templates as well as existing shop records.
+- **Backup / restore:** JSON backup includes the ARVIX suppliers, variants, shrink records, credits, order journals and saved templates as well as existing shop records.
 
 ## Suggested quantity model
 
@@ -26,7 +26,7 @@ This is a transparent starter rule, not a demand-forecasting model. It does not 
 
 Prisma models: `Supplier`, `ProductVariant`, `ShrinkRecord`, `VendorCredit`, `OrderJournal`, `OrderJournalLine`, `OrderTemplateLine`.
 
-Authenticated API prefix: `/api/Arvix`.
+Authenticated API prefix: `/api/arvix`.
 
 - `GET/POST/PUT /suppliers`
 - `GET/POST/PUT /variants`
@@ -39,11 +39,11 @@ Authenticated API prefix: `/api/Arvix`.
 
 ## Setup after updating
 
-Run the normal setup in the root README, then generate the Prisma client and apply a migration containing the new Arvix tables:
+Run the normal setup in the root README, then generate the Prisma client and apply a migration containing the new ARVIX tables:
 
 ```powershell
 npm run db:generate
-npm run db:migrate --workspace server -- --name Arvix_inventory
+npm run db:migrate --workspace server -- --name arvix_inventory
 npm run dev
 ```
 

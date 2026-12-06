@@ -1,8 +1,8 @@
-# 🏪 Arvix Shop Management System
+# 🏪 TEFLX Shop Management System
 
 A modern **Flutter-based Shop Management & POS Billing Application** built for retailers, wholesalers, supermarkets, pharmacies, hardware stores, stationery shops, electronics stores, clothing stores, and many other businesses.
 
-Arvix simplifies day-to-day store operations by combining **inventory management, customer management, billing, invoice generation, and data backup** into a single easy-to-use application.
+TEFLX simplifies day-to-day store operations by combining **inventory management, customer management, billing, invoice generation, and data backup** into a single easy-to-use application.
 
 ---
 
@@ -120,7 +120,7 @@ Never worry about losing business data.
 
 # 🚀 Business Use Cases
 
-Arvix can be customized for:
+TEFLX can be customized for:
 
 * Grocery Stores
 * General Stores
@@ -150,7 +150,7 @@ Arvix can be customized for:
 
 ---
 
-# 🎯 Why Choose Arvix?
+# 🎯 Why Choose TEFLX?
 
 * Fast and user-friendly interface
 * Works completely offline
